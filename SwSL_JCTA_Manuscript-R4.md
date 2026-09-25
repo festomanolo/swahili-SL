@@ -423,4 +423,4 @@ References
 
 [29]	R. Wong, N. C. Camgoz, and R. Bowden, “Sign2GPT: Leveraging Large Language Models for Gloss-Free Sign Language Translation,” in Proc. 12th Int. Conf. Learn. Represent. (ICLR), May 2024, doi: 10.48550/arXiv.2405.04164.
 
-[30]	[] “Bridging Communication Gaps: Advancements, Challenges, and Future Directions in Text-to-Sign Language Translation.” Full bibliographic details to be inserted from the source recommended by the reviewer.
+P. Ahinsa, S. Thrimahavithana, and K. Karunanayaka, “Bridging Communication Gaps: Advancements, Challenges, and Future Directions in Text-to-Sign Language Translation,” Journal of Future Artificial Intelligence and Technologies, vol. 2, no. 1, pp. 110–134, 2025. https://doi.org/10.62411/faith.3048-3719-91

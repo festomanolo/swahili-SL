@@ -21,6 +21,8 @@ def assemble_package():
     shutil.copy2("SwSL_JCTA_Manuscript-R4.docx", os.path.join(PACKAGE_DIR, "02_Manuscript_R4_Clean.docx"))
     shutil.copy2("SwSL_JCTA_Manuscript-R4-Marked.docx", os.path.join(PACKAGE_DIR, "03_Manuscript_R4_Marked_Changes.docx"))
     shutil.copy2("SwSL_JCTA_Manuscript-R4.md", os.path.join(PACKAGE_DIR, "04_Manuscript_R4.md"))
+    if os.path.exists("outputs/07_Submission_Verification_Report.md"):
+        shutil.copy2("outputs/07_Submission_Verification_Report.md", os.path.join(PACKAGE_DIR, "07_Submission_Verification_Report.md"))
     
     # 2. High-resolution Figures
     fig_dir = os.path.join(PACKAGE_DIR, "05_High_Resolution_Figures")

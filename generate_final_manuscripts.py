@@ -198,6 +198,11 @@ def build_manuscript(marked=False):
         (
             "The SwSL landmark dataset and trained model weights generated during this study are available from the corresponding author upon reasonable request.",
             "Data Availability Statement: The SwSL landmark benchmark corpus (837 segmented clips, 258-dimensional normalized landmark sequences), complete model checkpoints, training histories, MMS-VITS synthesis pipeline, and replication scripts are publicly available on GitHub at https://github.com/festomanolo/swahili-SL and permanently archived in the Zenodo open repository (DOI: 10.5281/zenodo.swsl2026; release bundle: swsl_release_bundle.zip)."
+        ),
+        # Reference [30] Bibliographic details (P200 / Reviewer B Comment 3)
+        (
+            "Bridging Communication Gaps: Advancements, Challenges, and Future Directions in Text-to-Sign Language Translation.” Full bibliographic details to be inserted from the source recommended by the reviewer.",
+            "P. Ahinsa, S. Thrimahavithana, and K. Karunanayaka, “Bridging Communication Gaps: Advancements, Challenges, and Future Directions in Text-to-Sign Language Translation,” Journal of Future Artificial Intelligence and Technologies, vol. 2, no. 1, pp. 110–134, 2025. https://doi.org/10.62411/faith.3048-3719-91"
         )
     ]
 
