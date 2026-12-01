@@ -1,0 +1,16 @@
+{
+  "note": "Settings used for every architecture in the benchmark (manuscript Table 6).",
+  "optimizer": {"name": "Adam", "beta_1": 0.9, "beta_2": 0.999, "learning_rate": 0.0005, "clipnorm": 1.0},
+  "loss": "sparse categorical cross-entropy (no class weighting; training-partition imbalance ratio 1.012)",
+  "batch_size": 32,
+  "max_epochs": 40,
+  "early_stopping": {"monitor": "val_loss", "patience": 30, "restore_best_weights": true},
+  "reduce_lr_on_plateau": {"monitor": "val_loss", "factor": 0.5, "patience": 10, "min_lr": 1e-6},
+  "model_checkpoint": {"monitor": "val_accuracy", "mode": "max", "evaluated_weights": "checkpoint with the highest validation accuracy"},
+  "regularization": {"l2": 0.001, "input_dropout_recurrent_layers": 0.2, "recurrent_dropout": 0.0, "dense_dropout": [0.4, 0.3], "batch_normalization": true},
+  "sequence": {"length": 60, "mode": "zero-pad / truncate", "masking": "Masking layer at the input"},
+  "normalization": "min-max per feature dimension, fitted on non-padded frames of the augmented training partition",
+  "split": {"fractions": [0.70, 0.15, 0.15], "stratified_by": "class", "random_state": 42},
+  "augmentation": {"factor": 7, "variants": ["original", "stretch 0.9", "stretch 1.1", "noise sigma 0.01", "noise sigma 0.02", "shift +5", "shift -5"], "seed": 1234, "applied_to": "training partition only"},
+  "initialization_seeds": [1, 2, 3]
+}
