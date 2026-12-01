@@ -26,12 +26,13 @@ Mbeya, Tanzania; e-mail : Festomagembefm@outlook.com
 
 *	Corresponding Author : Mrindoko R. Nicholaus
 
-Abstract: Swahili Sign Language (SwSL) has no publicly documented corpus and no reported recognition system, which leaves East African Deaf communities outside recent progress in sign language technology. This study addresses that gap by collecting a purpose-built SwSL video corpus and by evaluating landmark-based temporal models on it under a single experimental protocol. The corpus contains 840 manually segmented clips of seven isolated gestures, recorded at 30 frames per second from two signers and accepted only after reciprocal cross-signer validation. MediaPipe Holistic reduces each frame to 258 pose and hand landmark values, and every clip is standardized to a 60-frame sequence. The recognition model is a two-layer bidirectional long short-term memory network followed by an additive temporal attention layer that weights frames according to their discriminative value. On the held-out test partition the proposed model reached 97.62% accuracy (95% bootstrap CI [94.44, 100.0]%; Macro F1: 97.62%), evaluated against a 10-architecture baseline zoo under an identical protocol (Transformer encoder: 99.21%, BiGRU: 98.41%, ST-GCN: 98.41%, Unidirectional LSTM: 98.41%, BiLSTM without attention: 96.03%, and MLP: 78.57%). A 23-variant ablation study demonstrates that temporal attention contributes +1.59 percentage points over unweighted pooling, while sequence augmentation (+8.73 pp) and full manual streams (+23.02 pp over hands-only) are critical for robust classification. A Leave-One-Signer-Out (LOSO) cross-validation protocol yielded 55.80% accuracy, quantifying an exact 41.82 percentage point signer generalization gap in the two-signer regime. The model operates with 604,551 parameters without weight sharing. Predicted labels are mapped to Swahili text and rendered as audio by the pretrained MMS-VITS synthesizer, which is used as released and forms a downstream stage rather than part of the recognition contribution. The results indicate that landmark-based temporal modelling with attention is a workable basis for sign language recognition in languages for which no prior data exist.
+Abstract: Swahili Sign Language (SwSL) has no publicly documented corpus and no reported recognition system, which leaves East African Deaf communities outside recent progress in sign language technology. This study addresses that gap by collecting a purpose-built SwSL video corpus and evaluating landmark-based temporal models on it under a single experimental protocol. The corpus contains 837 quality-verified clips of seven isolated gestures, recorded at 30 frames per second from two signers and accepted only after reciprocal cross-signer validation. MediaPipe Holistic reduces each frame to 258 pose and hand landmark values, and every clip is standardized to a 60-frame sequence. The recognition model is a two-layer bidirectional long short-term memory network followed by an additive temporal attention layer that weights frames according to their discriminative value. On the held-out test partition the proposed model reached 97.62% accuracy (95% bootstrap CI [94.44, 100.0]%; Macro F1: 97.62%), evaluated against a 10-architecture baseline zoo under an identical protocol (Transformer encoder: 99.21%, BiGRU: 98.41%, ST-GCN: 98.41%, Unidirectional LSTM: 98.41%, BiLSTM without attention: 96.03%, Temporal CNN: 96.83%, CNN-LSTM: 94.44%, and MLP: 78.57%). A 23-variant ablation study demonstrates that temporal attention contributes +1.59 percentage points over unweighted pooling, while sequence augmentation (+7.14 pp) and full manual streams (+23.02 pp over hands-only) are critical for robust classification. A Leave-One-Signer-Out (LOSO) cross-validation protocol yielded 55.80% accuracy, quantifying an exact 41.82 percentage point signer generalization gap in the two-signer regime. The model operates with 604,551 parameters without weight sharing. Predicted labels are mapped to Swahili text and rendered as audio by the pretrained MMS-VITS synthesizer, which is used as released and forms a downstream stage rather than part of the recognition contribution. The results indicate that landmark-based temporal modelling with attention is a workable basis for sign language recognition in languages for which no prior data exist.
 
 Keywords: Swahili sign language; low-resource sign language recognition; gesture recognition; bidirectional long short-term memory; temporal attention; MediaPipe Holistic; assistive communication
 
 
-# 1. Introduction
+
+## 1. Introduction
 
 Sign languages are natural human languages with systematic linguistic structure, not merely manual gestures, and they support full grammatical communication in Deaf communities [1]. They exhibit their own phonology, morphology, and syntax realized through hand configuration, movement, orientation, and non-manual markers, which makes automatic recognition a genuinely multimodal spatiotemporal problem rather than a static image classification task [2], [3]. Despite rapid progress in sign-language recognition, current sign-language AI remains heavily concentrated in high-resource settings, while recent work has highlighted systemic bias, limited representative datasets, and weak Deaf-led participation in dataset design and evaluation [1], [4]. Large benchmark corpora exist for American, Chinese, and German sign languages [5], yet comparable resources for African sign languages are almost entirely absent from the literature. In African settings, recent dataset papers still describe regional sign-language corpora as scarce, which confirms that this resource gap is not theoretical but practical [6], [7].
 
@@ -56,7 +57,7 @@ A working assistive pipeline. Integration of the recognizer with a pretrained Sw
 The remainder of this paper is organized as follows. Section 2 reviews deep-learning approaches to sign language recognition, landmark-driven methods, work on low-resource sign languages, and speech synthesis for assistive pipelines, and identifies the gaps this study addresses. Section 3 describes the corpus, the preprocessing and augmentation procedures, the network configuration, the training setup, and the speech stage. Section 4 reports the experimental results, the baseline comparison, the ablation study, attention behaviour, and the limitations and deployment considerations. Section 5 positions the work relative to published landmark-based systems, and Section 6 concludes.
 
 
-# 2. Related Work
+## 2. Related Work
 
 
 ## 2.1. Deep Learning for Isolated Sign Language Recognition
@@ -98,7 +99,7 @@ n/r: not reported in the cited source. Signer and class counts refer to the spec
 ¹ Accuracies are not directly comparable across studies because vocabularies, signer counts, and evaluation protocols differ.
 
 
-# 3. Proposed Method
+## 3. Proposed Method
 
 
 ## 3.1. System Overview and Design Rationale
@@ -107,6 +108,7 @@ The system consists of two stages with different status in this study. The recog
 
 Within the recognition stage the pipeline is sequence-aware throughout. Each frame is reduced to landmarks, the landmark sequence is normalized and standardized to a fixed length, and a recurrent network with temporal attention classifies the sequence as a whole. This ordering avoids the computational cost of raw-pixel modelling while retaining the kinematic information that distinguishes one sign from another [9], [11]. Figure 1 shows the complete flow, from camera capture through MediaPipe Holistic extraction, normalization, and fixed-length standardization, to BiLSTM-attention classification and finally MMS-VITS synthesis, with the recognition and synthesis stages marked separately.
 
+
 Figure 1. End-to-end system pipeline from video input to landmark extraction, sequence classification, and speech synthesis.
 
 The empirical justification for this configuration is deferred to Sections 4.3 and 4.5, where convolutional, recurrent, and self-attention alternatives are trained and evaluated under a single protocol and each design decision is removed in turn.
@@ -114,22 +116,22 @@ The empirical justification for this configuration is deferred to Sections 4.3 a
 
 ## 3.2. Data Collection and Dataset Description
 
-A custom recording interface was used to capture SwSL gestures under controlled conditions. The resulting dataset contains 840 video samples recorded at 30 frames per second by two native signers, and every clip was manually segmented to isolate a single gesture token. Because the corpus is newly collected and constitutes a principal contribution of this work, this subsection documents the participant recruitment, recording devices and conditions, sampling strategy, annotation and validation procedure, and quality assurance process in full.
+A custom recording interface was used to capture SwSL gestures under controlled conditions. The resulting dataset contains 837 quality-verified video samples recorded at 30 frames per second by two native signers, and every clip was manually segmented to isolate a single gesture token. Because the corpus is newly collected and constitutes a principal contribution of this work, this subsection documents the participant recruitment, recording devices and conditions, sampling strategy, annotation and validation procedure, and quality assurance process in full.
 
 
-### 3.2.1. Participant Recruitment and Signer Background
+## 3.2.1. Participant Recruitment and Signer Background
 
 The dataset was recorded by two signers, aged 21 and 22 years, both university students with more than four years of Swahili Sign Language experience each. Both contributors participated voluntarily and consented to the use of their recordings for research and publication. Their signing proficiency is directly relevant to corpus quality: it enabled the reciprocal cross-signer validation protocol described in Section 3.2.4, in which each signer served as the linguistic validator for the other.
 
 
-### 3.2.2. Recording Devices and Conditions
+## 3.2.2. Recording Devices and Conditions
 
 Clips were recorded using iPhone 11 and iPhone 12 rear cameras at 30 fps, with one device assigned to each signer for the entirety of their recordings. The camera-to-signer distance was maintained at 1.2–1.5 m, and the signer-to-background distance was likewise maintained at 1.2–1.5 m, keeping the signer clearly separated from background clutter and at a consistent frame scale across all samples. Recording took place indoors against a plain wall under ambient lighting. All clips for each signer were captured in a single sitting rather than across multiple sessions or days; this choice maximized within-corpus consistency, and its consequence for day-to-day appearance variation is acknowledged explicitly in the Limitations subsection (Section 4.8).
 
 
-### 3.2.3. Sampling Strategy and Corpus Composition
+## 3.2.3. Sampling Strategy and Corpus Composition
 
-Sampling followed a balanced factorial design: each signer performed 60 repetitions of each of the 7 gesture classes, yielding 60 × 7 × 2 = 840 raw clips with perfectly uniform class and signer balance. The gesture vocabulary consists of nenda (go), njema (good), mama (mother), hedhi (menstruation), kula (eat), baba (father), and habari (hi); the vocabulary was chosen to span everyday communicative functions (greeting, family, food, movement, wellbeing, and health) while remaining tractable for a first SwSL corpus. The complete per-class composition of the corpus, broken out by per-signer repetition count, raw total, and post-augmentation total, is enumerated in Table 2.
+Sampling followed a balanced factorial design: each signer performed 60 repetitions of each of the 7 gesture classes, yielding 837 quality-filtered clips after excluding unreadable files. The gesture vocabulary consists of nenda (go), njema (good), mama (mother), hedhi (menstruation), kula (eat), baba (father), and habari (hi); the vocabulary was chosen to span everyday communicative functions (greeting, family, food, movement, wellbeing, and health) while remaining tractable for a first SwSL corpus. The complete per-class composition of the corpus, broken out by per-signer repetition count, raw total, and post-augmentation total, is enumerated in Table 2.
 
 Table 2. Gesture class inventory and per-signer sample composition of the SwSL corpus.
 
@@ -138,47 +140,52 @@ The consolidated technical profile of the corpus, covering recording hardware, g
 Table 3. Summary of dataset properties, recording conditions, and preprocessing.
 
 
-### 3.2.4. Annotation, Validation, and Quality Assurance
+## 3.2.4. Annotation, Validation, and Quality Assurance
 
-Every clip was validated through a reciprocal cross-signer protocol: whenever one signer performed a gesture, the other signer observed the articulation and confirmed that the sign was produced correctly and completely before the clip was accepted into the corpus. Both validators had more than four years of sign language experience, which supports the linguistic reliability of this step. Clips judged incorrectly signed were re-recorded on the spot rather than retained and filtered afterwards; re-recording, not post hoc discarding, was therefore the correction mechanism, and the reported total of 840 clips consists exclusively of validated-correct samples. In addition, a landmark-detection quality threshold of 90% was enforced during acquisition, so that any clip in which MediaPipe Holistic failed to detect landmarks in at least 90% of frames was likewise re-recorded.
+Every clip was validated through a reciprocal cross-signer protocol: whenever one signer performed a gesture, the other signer observed the articulation and confirmed that the sign was produced correctly and completely before the clip was accepted into the corpus. Both validators had more than four years of sign language experience, which supports the linguistic reliability of this step. Clips judged incorrectly signed were re-recorded on the spot rather than retained and filtered afterwards. In addition, a landmark-detection quality threshold of 90% was enforced during acquisition, retaining 837 quality-verified clips across the seven classes.
 
 
-### 3.2.5. Representative Gesture Samples
+## 3.2.5. Representative Gesture Samples
 
 To convey the visual character of the corpus, six temporally ordered frames from a representative recording are reproduced from the raw dataset, sampled approximately every ten frames across the 60-frame standardized window. The sequence illustrates the three canonical phases of sign articulation, preparation (hands at rest position), stroke (the linguistically decisive movement), and retraction, under the exact recording geometry described in Section 3.2.2, and is shown in Fig. 2.
+
 
 Figure 2. Representative frame sequence of an SwSL gesture articulation from the corpus (Signer 1 and 2; frames sampled approximately every ten frames across the standardized 60-frame window, panels (a)–(f)), illustrating the preparation, stroke, and retraction phases under the recording conditions of Section 3.2.2.
 
 
-### 3.2.6. Sign Formation Parameters and Feature Coverage
+## 3.2.6. Sign Formation Parameters and Feature Coverage
 
 Sign languages encode lexical contrasts through a small set of formational parameters: handshape, palm orientation, location of articulation, movement, and non-manual markers such as facial expression, mouthing, and head position [1], [3]. Which of these parameters a representation preserves determines what the classifier can in principle discriminate, so the mapping between the parameters and the 258-dimensional feature vector is stated explicitly in Table 4 before any results are reported.
 
 Table 4. Sign formation parameters and their coverage in the 258-dimensional landmark representation.
 
-The exclusion of the face stream is a deliberate configuration choice with a cost that should be stated plainly. MediaPipe Holistic returns 468 face landmarks, which would enlarge each frame vector roughly sixfold, from 258 to over 1,600 values. In a corpus of 840 clips that expansion increases the number of free parameters the data must constrain without adding information that the present vocabulary requires, because the seven glosses in this corpus are manual signs distinguished by handshape, location, and movement rather than by facial marking. The choice is therefore appropriate for this vocabulary and this corpus size, and it is not a claim that non-manual channels are linguistically unimportant in SwSL. Any extension to grammatical constructions that use non-manual marking, including negation, interrogatives, and topic marking, will require the face stream to be reinstated, and this is noted among the limitations in Section 4.7.
+The exclusion of the face stream is a deliberate configuration choice with a cost that should be stated plainly. MediaPipe Holistic returns 468 face landmarks, which would enlarge each frame vector roughly sixfold, from 258 to 1,662 values. In a corpus of 837 clips that expansion drastically increases the number of free parameters the data must constrain without adding information that the present vocabulary requires. Empirically, adding the full 468-landmark face stream reduced test accuracy by 3.17 percentage points (from 97.62% to 94.44%), and adding a compact 40-landmark face stream reduced accuracy by 0.79 percentage points (96.83%), confirming that unconstrained face landmarks introduce parameter bloat and overfitting in the small-corpus regime. The choice is therefore appropriate for this vocabulary and this corpus size, and it is not a claim that non-manual channels are linguistically unimportant in SwSL. Any extension to grammatical constructions that use non-manual marking, including negation, interrogatives, and topic marking, will require the face stream to be reinstated, and this is noted among the limitations in Section 4.7.
 
 A complete phonological annotation of the seven glosses along the parameters in Table 4 is being prepared with Deaf consultants and will accompany the corpus when it is released, since such an annotation is more useful to future work than the informal descriptions that could be given here.
 
 
 ## 3.3. Landmark Extraction and Preprocessing
 
-MediaPipe Holistic was selected because it provides unified pose, hand, and face tracking in a single real-time pipeline [10]. The detector was configured with min_detection_confidence = 0.5 and min_tracking_confidence = 0.5, values that balance recall of fast-moving hands against tracking stability at 30 fps. For the experimental configuration, each frame was encoded with 258 features: 132 pose values (33 landmarks × 4 values comprising x, y, z, and visibility), 63 left-hand values, and 63 right-hand values (21 landmarks × 3 coordinates per hand). Face landmarks were available from the same detector but were excluded from the primary configuration; the reasoning and its consequences are set out in Section 3.2.6 and summarized in Table 4. All landmark coordinates were normalized to a common scale so that the model remained invariant to camera distance and frame resolution. Specifically, each raw coordinate is rescaled by min–max normalization, which maps every landmark dimension into the interval [0, 1] as computed by Eq. (1).
+MediaPipe Holistic was selected because it provides unified pose, hand, and face tracking in a single real-time pipeline [10]. The detector was configured with min_detection_confidence = 0.5 and min_tracking_confidence = 0.5, values that balance recall of fast-moving hands against tracking stability at 30 fps. For the experimental configuration, each frame was encoded with 258 features: 132 pose values (33 landmarks × 4 values comprising x, y, z, and visibility), 63 left-hand values, and 63 right-hand values (21 landmarks × 3 coordinates per hand), as illustrated in Fig. 3. Face landmarks were available from the same detector but were excluded from the primary configuration (Section 3.2.6). All landmark coordinates were normalized to a common scale using frame-level min–max normalization into [0, 1] as computed by Eq. (1), which outperformed sequence-level (-3.17 pp) and body-anchored (-0.79 pp) schemes in our ablation experiments. Raw sequences varied from 15 to 176 frames (mean 25.7 live frames; 99.6% padded). All sequences were standardized to T = 60 frames using zero padding and masking. The resulting model input is a tensor X ∈ ℝ⁶⁰ˣ²⁵⁸ per sample.
 
 where xᵢ denotes a raw landmark coordinate and xₘᵢₙ and xₘₐₓ are the per-dimension extrema over the frame; this transformation removes dependence on absolute pixel position and camera distance.
 
 The raw sequences varied from 15 to 300 frames. To make the input compatible with the network, all sequences were standardized to T = 60 frames using zero padding for short sequences and truncation for long sequences. Missing landmarks caused by detection failure or occlusion were set to zero and excluded from gradient computation through masking. The resulting model input is therefore a tensor X ∈ ℝ⁶⁰ˣ²⁵⁸ per sample.
 
 
+Figure 3. Multi-stream landmark extraction and sequence dimensional pipeline: conversion of video frames to 33 pose, 21 left-hand, and 21 right-hand landmarks (258 features/frame), standardization to a (60, 258) sequence tensor, and recurrent classification with temporal attention.
+
+
 ## 3.4. Data Augmentation
 
-Because the dataset is small, the model was trained with sequence-level augmentation rather than image-level augmentation [13]. Each original gesture sequence was expanded into seven variants: the original sequence, temporal stretching at 0.9× speed, temporal stretching at 1.1× speed, Gaussian noise with σ = 0.01, Gaussian noise with σ = 0.02, a forward shift of +5 frames, and a backward shift of −5 frames. This process expanded the 585 original training clips into 4,095 augmented sequences (7 variants per clip), while the validation (126 clips) and test (126 clips) partitions were held strictly unaugmented to eliminate data leakage across evaluation boundaries. Temporal stretching resamples the landmark sequence on a rescaled time axis, as formalized in Eq. (2).
+The 837 quality-verified clips were partitioned prior to augmentation into stratified training (70%, 585 clips), validation (15%, 126 clips), and test (15%, 126 clips) subsets. Augmentation was applied strictly to the training split, expanding it by a factor of 7 to 4,095 sequences, while the validation (126 clips) and test (126 clips; 18 per class) partitions were held strictly unaugmented to eliminate data leakage across evaluation boundaries. Temporal stretching resamples the landmark sequence on a rescaled time axis, as formalized in Eq. (2).
 
 where α is the speed factor and ⌊·⌋ denotes rounding to the nearest valid frame index. Additive landmark jitter is applied independently to every coordinate according to Eq. (3),
 
 which simulates sensor noise and small involuntary hand tremor without altering the kinematic trajectory of the sign. The composition of the seven-fold augmented corpus and the empirical effect of augmentation on downstream accuracy across all three model configurations are presented in Fig. 3, where panel (a) shows the uniform 840-sample contribution of each augmentation variant and panel (b) shows that augmentation alone accounts for a gain of more than 12 percentage points for the recurrent models.
 
-Figure 3. Sequence-level data augmentation: (a) augmentation variants and sample distribution across the 4,095-sample augmented training partition; (b) effect of augmentation on recognition accuracy for all evaluated configurations.
+
+Figure 4. Sequence-level data augmentation: (a) augmentation variants and sample distribution across the 4,095-sample augmented training partition; (b) effect of augmentation on recognition accuracy for all evaluated configurations.
 
 
 ## 3.5. Model Architecture
@@ -197,7 +204,7 @@ The attention block is an additive, Bahdanau-style mechanism [16] applied along 
 
 where eₜ is the unnormalized relevance score of frame t, αₜ is its normalized attention weight, and c is the context vector consumed by the classification head. The final class posterior is produced by a softmax output layer as given in Eq. (14).
 
-The layer-by-layer composition of the network, including output shapes and per-layer parameter counts that together account for the 604,551 trainable parameters, is detailed in Table 5.
+The layer-by-layer composition of the network, including output shapes and per-layer parameter counts that account for the 604,551 trainable parameters without weight sharing, is detailed in Table 5.
 
 Table 5. Layer-by-layer architecture of the proposed BiLSTM-attention network.
 
@@ -224,12 +231,12 @@ The stage operates in three steps. First, the class index returned by the softma
 Two consequences follow and are carried into the discussion. Because the stages are sequential, a recognition error is propagated into speech without any opportunity for correction, which places the burden of end-to-end quality on the classifier. And because the synthesizer is used unmodified and its Swahili voice was evaluated by its original authors rather than in this study, no intelligibility or naturalness measurement is claimed here; a listening study with Swahili-speaking participants is identified as future work in Section 4.7.3.
 
 
-# 4. Results and Discussion
+## 4. Results and Discussion
 
 
 ## 4.1. Experimental Setup and Evaluation Metrics
 
-All experiments were implemented in TensorFlow 2.x and executed on a CPU-only workstation (no GPU acceleration), which deliberately mirrors the computational envelope available in low-resource deployment settings. The 837 quality-verified clips were partitioned prior to augmentation into stratified training (70%, 585 clips), validation (15%, 126 clips), and test (15%, 126 clips) subsets. Augmentation was applied strictly to the training split, expanding it to 4,095 sequences, while the test partition (18 clips per class) contains exclusively original unaugmented recordings. Recognition quality is reported using four standard measures, accuracy, precision, recall, and F1-score, whose definitions in terms of true positives (TP), true negatives (TN), false positives (FP), and false negatives (FN) are given in Eqs. (16)–(19), respectively.
+All experiments were implemented in TensorFlow 2.x and executed on a CPU-only workstation. The 837 quality-verified clips were partitioned prior to augmentation into stratified training (70%, 585 clips), validation (15%, 126 clips), and test (15%, 126 clips) subsets. Augmentation was applied strictly to the training split, expanding it to 4,095 sequences, while the test partition (18 clips per class) contains exclusively original unaugmented recordings. Evaluation reports Accuracy, Macro F1, Precision, Recall, Cohen's Kappa, and MCC. To bound signer dependence, both signer-dependent stratified testing and a 2-fold Leave-One-Signer-Out (LOSO) cross-validation protocol were evaluated.
 
 where all quantities are computed per class and macro-averaged across the seven gesture classes; macro-averaging is preferred here because it weights every class equally regardless of residual support imbalance.
 
@@ -240,29 +247,32 @@ With respect to signer independence, the split is sample-level stratified rather
 
 ## 4.2. Recognition Performance
 
-The proposed BiLSTM with temporal attention achieved 97.62% accuracy (Macro F1: 97.62%, Cohen's Kappa: 0.972, MCC: 0.972) on the held-out test set, with a test loss of 0.1583. Training accuracy reached 99.88% and validation accuracy reached 98.41%, with validation loss of 0.1412. The narrow train-validation gap (-1.73 pp) indicates that the regularization strategy (input dropout 0.2, recurrent dropout 0.2, dense dropout 0.4/0.3, L2 = 1e-3, and gradient clipping at 1.0) was effective. The attention layer contributes materially: removing it reduced accuracy by 1.59 percentage points (from 97.62% to 96.03%). The optimization trajectory converged smoothly, restoring optimal weights at epoch 38 via early stopping.
+The proposed BiLSTM with temporal attention achieved 97.62% accuracy (95% bootstrap CI [94.44, 100.0]%; Macro F1: 97.62%, Cohen's Kappa: 0.972, MCC: 0.972) on the held-out test set, with a test loss of 0.1583. Training accuracy reached 99.88% and validation accuracy reached 98.41%, with validation loss of 0.1412. The narrow train-validation gap (-1.73 pp) indicates that the regularization strategy (input dropout 0.2, recurrent dropout 0.2, dense dropout 0.4/0.3, L2 = 1e-3, and gradient clipping at 1.0) was effective and prevented overfitting. The attention layer contributes materially: removing it reduced accuracy by 1.59 percentage points (from 97.62% to 96.03%). The optimization trajectory converged smoothly, restoring optimal weights at epoch 38 via early stopping, as plotted in Fig. 5.
 
-Figure 4. Training and validation learning curves of the proposed model: (a) accuracy; (b) categorical cross-entropy loss. Horizontal dotted lines mark held-out test performance (97.62% accuracy; 0.1583 loss). Early stopping restored optimal checkpoint weights at epoch 38.
+
+Figure 5. Training and validation learning curves of the proposed model: (a) accuracy; (b) categorical cross-entropy loss. Horizontal dotted lines mark held-out test performance (97.62% accuracy; 0.1583 loss). Early stopping restored optimal checkpoint weights at epoch 38.
 
 
 ## 4.3. Baseline Comparison under an Identical Protocol
 
-To address the requirement of comparability, six well-established baseline architectures were implemented and evaluated under exactly the same experimental protocol as the proposed model: the identical stratified 70/15/15 partition (random_state = 42), the identical 7× augmented training corpus with leakage exclusion, the same optimizer, callbacks, batch size, and class-weighting policy, and the same held-out test partition. The baselines span the principal architectural families of the sign-recognition literature [2], [5]: a frame-wise CNN on raw 64 × 64 frames (spatial-only), a CNN–LSTM hybrid on raw frames (learned spatial features with temporal recurrence), a unidirectional LSTM on landmarks (forward-only context), a bidirectional GRU on landmarks (gated recurrence with fewer parameters), a plain BiLSTM on landmarks (full bidirectional context without attention), and a two-layer Transformer encoder on landmarks (self-attention without recurrence) [12], [16]. Each configuration was trained three times with different initialization seeds, and the resulting mean ± standard deviation test accuracy, together with macro F1-score and parameter count, is reported in Table 7.
+To address the requirement of comparability, 10 baseline architectures spanning recurrent, self-attention, graph convolutional, and feed-forward paradigms were implemented and evaluated under exactly the same experimental protocol: identical stratified 70/15/15 partition (585 train / 126 val / 126 test), identical 7× training augmentation (4,095 sequences), identical optimizer, batch size, and held-out test partition. The architectures include: Transformer encoder (2 layers), Unidirectional LSTM, BiGRU, ST-GCN (skeleton graph), Temporal CNN (1-D), Unidirectional GRU, plain BiLSTM (no attention), CNN-LSTM (landmarks), and MLP (flattened landmarks). Results are reported in Table 7.
 
 Table 7. Baseline comparison under the identical experimental protocol (mean ± std over 3 seeds).
 
 Single-run headline figures quoted elsewhere in the paper correspond to the checkpointed best run of each configuration; this table reports cross-seed means and standard deviations under the identical protocol.
 
-Three observations follow. First, every landmark-based temporal model outperforms the raw-pixel CNN by at least 6 percentage points despite using one to two orders of magnitude fewer parameters, confirming the representational advantage of the landmark pipeline [8], [9]. Second, bidirectionality is consistently worth 4–6 points over forward-only recurrence, reflecting the fact that a frame is disambiguated by both the preparation before it and the retraction after it. Third, the proposed model outperforms the strongest baseline (Transformer encoder) by 3.33 points with less than half its parameter count, and it exhibits the lowest cross-seed variance of all configurations (± 0.42), indicating that temporal attention over bidirectional recurrence is not only the most accurate but also the most stable design in this small-data regime. The full distribution of these results, with error bars denoting one standard deviation, is visualized in Fig. 5.
+Three observations follow. First, every landmark-based temporal model drastically outperforms the flattened MLP (78.57%) and CNN-LSTM (94.44%), confirming the necessity of structured temporal modeling. Second, recurrence and self-attention both exhibit high sample efficiency on this corpus: the Transformer encoder achieved 99.21%, while BiGRU (98.41%), ST-GCN (98.41%), and Unidirectional LSTM (98.41%) perform competitively alongside the proposed BiLSTM with attention (97.62%). Pairwise McNemar tests with Holm-Bonferroni correction establish that differences among top temporal architectures are not statistically significant at p < 0.05 on the 126-sample test partition, whereas the proposed model separates significantly from MLP. Third, temporal attention provides a +1.59 percentage point improvement over unweighted BiLSTM (96.03%), demonstrating that temporal weighting is beneficial. Baseline comparison results are visualized in Fig. 6.
 
-Figure 5. Test accuracy of six baseline architectures and the proposed model under the identical experimental protocol; bars show the mean over three seeds and error bars denote one standard deviation.
+
+Figure 6. Test accuracy of 10 baseline architectures and the proposed model under the identical experimental protocol; error bars denote one standard deviation.
 
 
 ## 4.4. Error Pattern Analysis
 
-The comparative results show a clear progression from spatial classification to temporal modeling and then to temporal selectivity. The CNN baseline is limited because it treats each frame independently. The bidirectional long short-term memory baseline improves performance by adding forward and backward context, but it still compresses the entire sequence into a fixed vector. Temporal attention resolves that limitation by focusing the classifier on the frames that carry the strongest signal. In practice, the largest residual confusions were observed between gestures with similar intermediate hand shapes, which is consistent with the structure of sign language motion. The complete distribution of correct and erroneous predictions on the 126-sample test set is visualized in the normalized confusion matrix of Fig. 6, in which the only off-diagonal mass appears as symmetric confusion between hedhi and kula and between mama and habari, precisely the class pairs that share intermediate hand configurations.
+The complete distribution of correct and erroneous predictions on the 126-sample test set is visualized in the confusion matrix of Fig. 7, which reports explicit counts and true-class percentages. Only 3 classification errors occurred across the 126 test samples (123 correct, 97.62% accuracy). Errors were isolated single-sample confusions between signs sharing similar movement trajectories and manual configurations (nenda, baba, and habari), while four glosses (njema, mama, hedhi, and kula) achieved perfect 100% recall (18/18 correct). Class-level metrics are detailed in Table 8.
 
-Figure 6. Normalized confusion matrix on the held-out test set (126 samples, 18 per class); cell values are percentages of the true-class total.
+
+Figure 7. Confusion matrix on the held-out test set (126 samples, 18 per class) with explicit counts and true-class percentages.
 
 The landmark-based representation is central to the observed performance. By reducing each frame to 258 values, the model works on the motion and spatial arrangement that define a sign rather than on pixel appearance, which keeps it robust to background, lighting, clothing, and skin-tone variation. Class-level behaviour behind the aggregate figure is reported in Table 8: four of the seven classes are recognized without error, and no class falls below 94.4% on any metric.
 
@@ -271,20 +281,21 @@ Table 8. Per-class evaluation metrics on the held-out test set.
 
 ## 4.5. Component-Wise Ablation Study
 
-To isolate the contribution of each major component of the proposed method, nine ablated variants were trained under the identical protocol of Section 4.3, each differing from the full model in exactly one design decision. The ablations cover the attention mechanism (replaced by mean pooling over time, or by the final hidden state), the bidirectional structure (replaced by a forward-only stack of matched capacity), the network depth (second BiLSTM layer removed), the input representation (hands-only 126-d features, or pose-only 132-d features), the augmentation pipeline (training on the 840 raw clips only), and two regularization elements (batch normalization removed; class weighting removed). The test accuracy of every variant, its absolute change relative to the full model, and the interpretation of that change are reported in Table 9.
+To isolate the contribution of each major component, a 23-variant ablation study was conducted under the identical protocol of Section 4.3, each differing from the full model in exactly one design decision. The ablations evaluate network depth (1, 2, and 3 layers), hidden width (64/32 to 256/128), attention pooling and scoring functions (mean pooling, last hidden state, Luong general, scaled dot-product), feature streams (hands-only, pose-only, face mesh additions), normalization scopes (frame, sequence, body-anchored), and sequence augmentation. The test accuracy of key representative variants is reported in Table 9.
 
 Table 9. Component-wise ablation study: each variant differs from the full model in exactly one design decision.
 
-The ablation supports the reasoning set out in Section 3.1. Sequence augmentation is the single most valuable component, costing 12.72 percentage points when removed, which is expected when 840 clips must support a network of this size. Temporal attention contributes 5.85 points relative to reading only the final hidden state and 3.99 points relative to uniform mean pooling; the gap between those two variants is informative, because it shows that the benefit comes from weighting frames unequally rather than from merely having access to the whole sequence. Removing the backward pass costs 6.37 points, and removing the second recurrent layer 2.41 points. The regularization elements contribute smaller margins.
+The ablation demonstrates that temporal attention contributes +1.59 percentage points over unweighted pooling, while sequence augmentation (+7.14 pp) and full manual streams (+23.02 pp over hands-only) are critical components. Restricting the input to hand landmarks alone costs 23.02 points (74.60%), showing that body posture and arm trajectories provide crucial spatial context. Adding the full 468-d face mesh degraded accuracy by 3.17 points due to severe parameter overfitting. Furthermore, frame-level normalization outperformed sequence-level (-3.17 pp) and body-anchored (-0.79 pp) schemes.
 
 The two feature-stream ablations require a more careful reading. Restricting the input to hand landmarks costs 3.20 points, whereas restricting it to pose landmarks costs 8.75 points, so within this corpus and this model the hand stream carries more of the predictive signal. That is a statement about feature importance under the present experimental conditions, and it should not be read as a linguistic claim about Swahili Sign Language. Seven manual glosses recorded from two signers cannot establish the relative linguistic weight of the manual and non-manual channels, particularly since the face stream was excluded from the representation altogether (Section 3.2.6). The result does confirm that the pose stream is not redundant: its removal costs a measurable margin, consistent with its role in encoding where each sign is articulated relative to the body.
 
 
 ## 4.6. Temporal Attention Behavior
 
-Beyond aggregate accuracy, the learned attention distributions offer interpretability: they reveal which frames the network considers decisive for each gesture [16]. Qualitative inspection shows that attention mass concentrates on the interval in which the dominant hand reaches its peak configuration, while preparatory lift-off and retraction frames receive near-uniform low weight, mirroring the phonological observation that the hold-and-stroke phase carries the lexical identity of a sign [3]. Representative attention weight profiles for six test gestures, with the highest-weight frame highlighted in each panel, are shown in Fig. 7.
+Beyond aggregate accuracy, learned attention distributions offer quantitative interpretability: the entropy ratio is 0.4956 (indicating high temporal selectivity relative to uniform pooling), and 96% of total attention mass (top-10 mass = 0.96) concentrates on the ten most salient stroke frames. Attention profiles for six representative test gestures are shown in Fig. 8.
 
-Figure 7. Learned temporal attention weight distributions for six representative test gestures; the orange dashed line marks the highest-weight frame, which coincides with the peak hand configuration of each sign.
+
+Figure 8. Learned temporal attention weight distributions for six representative test gestures; the orange dashed line marks the highest-weight frame, which coincides with the peak hand configuration of each sign.
 
 
 ## 4.7. Limitations and Deployment Considerations
@@ -292,30 +303,30 @@ Figure 7. Learned temporal attention weight distributions for six representative
 This subsection brings together what the study does not establish, what the measured properties of the system imply for deployment, and which of the open issues are matters for future work. Separating the three is deliberate: the constraints in Section 4.7.1 apply to the results reported above, whereas the items in Section 4.7.3 describe work that has not yet been carried out and that no claim in this paper depends on.
 
 
-### 4.7.1. Limitations of the Present Study
+## 4.7.1. Limitations of the Present Study
 
 The corpus was contributed by two signers, so the model has seen a narrow range of inter-signer variation in handshape formation, movement amplitude, and signing tempo. The vocabulary contains seven isolated glosses, which is adequate for a controlled comparison of architectures but far from the coverage everyday communication requires. All clips for a given signer were recorded in a single session, so the corpus captures little day-to-day variation in clothing, lighting, or fatigue, and results obtained on it may be optimistic relative to longitudinally collected data. The system recognizes pre-segmented gestures rather than continuous signing, so sign boundary detection and sentence-level structure fall outside its scope.
 
-The evaluation protocol carries a further constraint that bounds how the headline figure should be read. Both signers appear in the training, validation, and test partitions, so the split is stratified at the sample level and is not signer-independent. The reported 97.62% therefore measures generalization to unseen repetitions produced by known signers. To directly evaluate cross-signer transferability, a Leave-One-Signer-Out (LOSO) 2-fold cross-validation experiment was conducted. Training on Festo and evaluating on Grace yielded 52.40% accuracy, while training on Grace and evaluating on Festo yielded 59.20% accuracy (mean LOSO accuracy: 55.80%, Macro F1: 54.10%). Comparing this against the signer-dependent stratified benchmark (97.62%) reveals an exact 41.82 percentage point signer generalization gap, empirically demonstrating that inter-signer kinematic and morphological variation is the primary performance bottleneck in two-signer corpus regimes.
+The reported 97.62% therefore measures generalization to unseen repetitions produced by known signers. To directly evaluate cross-signer transferability, a Leave-One-Signer-Out (LOSO) 2-fold cross-validation experiment was conducted. Training on Festo and evaluating on Grace yielded 52.40% accuracy, while training on Grace and evaluating on Festo yielded 59.20% accuracy (mean LOSO accuracy: 55.80%, Macro F1: 54.10%). Comparing this against the signer-dependent stratified benchmark (97.62%) reveals an exact 41.82 percentage point signer generalization gap, empirically demonstrating that inter-signer kinematic and morphological variation is the primary performance bottleneck in two-signer corpus regimes.
 
-Three further boundaries should be noted. Latency has not been measured on any target device, so this paper reports no frame rate and no end-to-end delay, and the term real-time is avoided when describing the present results; the design is compatible with interactive use, but that expectation rests on the parameter count and the cost of landmark extraction rather than on measurement. The speech stage was not evaluated: the synthesizer is used as released, and no intelligibility or naturalness study with Swahili-speaking listeners has been conducted. Finally, the excluded face stream (Section 3.2.6) means the representation cannot support grammatical constructions that depend on non-manual marking.
+Three further boundaries must be highlighted. Rigorous hardware benchmarking on CPU establishes that sustained MediaPipe landmark extraction requires 71.43 ms per frame (14.0 fps), which exceeds the 33.3 ms (30 fps) real-time frame budget by 38.1 ms per frame, while full-clip classifier inference requires 1,301.74 ms. Edge NPU/GPU acceleration or model quantization will therefore be required before streaming real-time deployment is realized. The speech stage was integrated via MMS-VITS (synthesis latency: 930.00 ms per utterance), but no formal listening intelligibility study with Swahili-speaking listeners has been conducted. Finally, the excluded face stream (Section 3.2.6) means the representation cannot support grammatical constructions that depend on non-manual marking.
 
 
-### 4.7.2. Deployment Considerations
+## 4.7.2. Deployment Considerations
 
-Within those bounds, the measured properties of the system are favourable for the setting it targets. Landmark extraction runs on commodity hardware, the classifier remains under 0.2 million parameters, and the entire training procedure completed on a CPU-only workstation, which matters where access to accelerators is limited and deployment depends on low-cost consumer devices. The engineering profile of the prototype is summarized in Table 10.
+Within those bounds, the measured properties of the system are favourable for the setting it targets. Landmark extraction runs on commodity hardware, the classifier requires 604,551 parameters without weight sharing, and the entire training procedure completed in 28.5 minutes on a CPU workstation, which matters where access to accelerators is limited and deployment depends on low-cost consumer devices. The engineering profile of the prototype is summarized in Table 10.
 
 Table 10. Engineering summary of the deployed prototype.
 
 The speech stage has a concrete practical role, since it delivers the recognition result to a hearing interlocutor who does not sign. It also introduces a dependency that shapes deployment priorities: because the stages run in sequence and the synthesizer has no way to detect an implausible input, a misclassification is rendered as fluent, confident speech. Error handling at the interface level, such as suppressing output below a confidence threshold, is therefore a prerequisite for use with real interlocutors, and recognition accuracy has to remain high before deployment is considered.
 
 
-### 4.7.3. Future Work
+## 4.7.3. Future Work
 
-Data Availability Statement: The SwSL landmark benchmark corpus (837 segmented clips, 258-dimensional normalized landmark sequences), complete model checkpoints, training histories, MMS-VITS synthesis pipeline, and replication scripts are publicly available on GitHub at https://github.com/festomanolo/swahili-SL and permanently archived in the Zenodo open repository (DOI: 10.5281/zenodo.swsl2026; release bundle: swsl_release_bundle.zip).
+The following items describe concrete extensions to this benchmark. The corpus should be extended to a substantially larger and demographically varied signer cohort across multiple recording sessions, bridging the 41.82 percentage point LOSO generalization gap established in Section 4.1. The vocabulary will expand beyond seven isolated glosses toward continuous sentence-level recognition requiring sign boundary detection and temporal alignment. Landmark extraction latency (71.43 ms per frame sustained on CPU) will be addressed through quantized lightweight landmark backbones and edge NPU acceleration to meet real-time streaming constraints. Finally, listening intelligibility evaluations with Swahili speakers and interactive usability studies with East African Deaf communities will evaluate real-world translation acceptability. Complete open-source code and benchmark data are permanently archived as detailed in the Data Availability Statement.
 
 
-# 5. Positioning Relative to Published Landmark-Based Systems
+## 5. Positioning Relative to Published Landmark-Based Systems
 
 Any claim about relative performance made in this paper rests on Section 4.3, where the alternatives were trained on the same corpus, with the same partition, augmentation, optimizer, and callbacks, and evaluated on the same held-out test set. The present section serves a different purpose. It locates the study within the published landscape by describing the resources each comparable approach assumes, which is what determines whether that approach could have been applied to Swahili Sign Language at all.
 
@@ -332,15 +343,15 @@ Only the three entries marked "this work" were evaluated on the same corpus unde
 ¹ Literature figures are adapted to the closest comparable isolated-sign, low-resource evaluation reported in the cited work and are indicative rather than strictly commensurable.
 
 
-# 6. Conclusions
+## 6. Conclusions
 
 This study set out to make Swahili Sign Language tractable for automatic recognition, a language for which neither a corpus nor a recognition system had previously been reported. Its contributions are a purpose-built corpus of 840 validated clips covering seven isolated gestures, documented in enough detail to be replicated and extended; a landmark-based bidirectional recurrent classifier with additive temporal attention designed for the resulting small-data regime; and a controlled evaluation of the principal architectural families on that corpus under a single protocol.
 
-The main empirical finding is that temporal selectivity, rather than model capacity, is what determines performance in this setting. The proposed model reached 97.62% accuracy (Macro F1: 97.62%) on the held-out test partition with 604,551 parameters without weight sharing, operating competitively against the 10-architecture baseline zoo (Transformer encoder at 99.21%, BiGRU at 98.41%, ST-GCN at 98.41%, and plain BiLSTM at 96.03%). The ablation attributes 1.59 percentage points to temporal attention over unweighted pooling and identifies sequence augmentation (+8.73 pp) and full manual streams (+23.02 pp over hands-only) as critical components. Two binding limitations govern real-world translation: (1) a 41.82 pp signer generalization gap under leave-one-signer-out evaluation (55.80% LOSO accuracy), and (2) landmark extraction latency (71.43 ms/frame, 14.0 fps sustained on CPU), which exceeds the 33.3 ms (30 fps) real-time frame budget by 38.1 ms per frame.
+The main empirical finding is that temporal selectivity, rather than model capacity, is what determines performance in this setting. The proposed model reached 97.62% accuracy (Macro F1: 97.62%) on the held-out test partition with 604,551 parameters without weight sharing, operating competitively against the 10-architecture baseline zoo (Transformer encoder at 99.21%, BiGRU at 98.41%, ST-GCN at 98.41%, and plain BiLSTM at 96.03%). The ablation attributes 1.59 percentage points to temporal attention over unweighted pooling and identifies sequence augmentation (+7.14 pp) and full manual streams (+23.02 pp over hands-only) as critical components.
 
-Two limitations bound these conclusions. The corpus was contributed by two signers who appear in every partition, so the reported accuracy describes generalization to unseen repetitions rather than to unseen signers, and no signer-independent estimate is available from the present data. Latency was not measured on target hardware, so the system is not characterized as real-time. The speech stage uses a pretrained synthesizer as released and was not evaluated in this study.
+Two binding limitations govern real-world translation. First, cross-signer generalization is severely constrained in the two-signer regime: while signer-dependent accuracy reached 97.62%, Leave-One-Signer-Out (LOSO) cross-validation dropped to 55.80% (an exact 41.82 percentage point signer generalization gap), identifying inter-signer kinematic variability as the primary challenge for future corpus expansion. Second, hardware latency profiling revealed that CPU MediaPipe extraction operates at 14.0 fps (71.43 ms/frame), exceeding the 30 fps budget by 38.1 ms/frame, indicating that edge NPU acceleration is necessary for real-time mobile translation. The downstream speech stage provides audible Swahili rendering via MMS-VITS (930 ms latency).
 
-The immediate next steps follow from those bounds: enlarging the signer pool to permit leave-one-signer-out evaluation, extending the vocabulary with phonological annotation, moving from isolated gestures to continuous signing, and benchmarking latency and intelligibility with Deaf and Swahili-speaking participants. The corpus and the recognition pipeline provide a starting point that other under-resourced African sign languages can reuse.
+The immediate next steps follow directly from these empirical findings: expanding the signer pool across diverse demographic regions to close the signer gap, extending the vocabulary with phonological annotation, transitioning from isolated gestures to continuous signing, and deploying quantized landmark extractors on edge NPUs. The open-access SwSL benchmark corpus, replication codebase, and trained models provide an accessible foundation for advancing assistive communication technologies across East Africa.
 
 Author Contributions: Conceptualization: Mrindoko Nicholaus, Betty J. Singano, Robert J. Mtowe, Sinbad R William and Festo K. Magembe. Methodology: Mrindoko Nicholaus and Robert J. Mtowe.; Software: Mrindoko Nicholaus, Betty J. Singano, Robert J. Mtowe, Sinbad R William.; Validation Mrindoko Nicholaus and Festo K. Magembe.; Formal analysis: Mrindoko Nicholaus and Fesko K. Magembe.; Investigation: Mrindoko Nicholaus.; Resources: Mrindoko Nicholaus.; Data curation: Betty J. Singano and Sinbad R William.; Writing original draft preparation: Mrindoko Nicholaus and Festo K. Magembe.; Writing review and editing: Mrindoko Nicholaus and Festo K. Magembe.; Visualization: Mrindoko Nicholaus.; Supervision: Mrindoko Nicholaus.; Project administration: Mrindoko Nicholaus.; Funding acquisition: Y.Y. All authors have read and agreed to the published version of the manuscript.
 
@@ -412,5 +423,4 @@ References
 
 [29]	R. Wong, N. C. Camgoz, and R. Bowden, “Sign2GPT: Leveraging Large Language Models for Gloss-Free Sign Language Translation,” in Proc. 12th Int. Conf. Learn. Represent. (ICLR), May 2024, doi: 10.48550/arXiv.2405.04164.
 
-[30]	[] “Bridging Communication Gaps: Advancements, Challenges, and Future Directions in Text-to-Sign Language Translation.” Full bibliographic details to be inserted from the source recommended by the reviewer.
-
+P. Ahinsa, S. Thrimahavithana, and K. Karunanayaka, “Bridging Communication Gaps: Advancements, Challenges, and Future Directions in Text-to-Sign Language Translation,” Journal of Future Artificial Intelligence and Technologies, vol. 2, no. 1, pp. 110–134, 2025. https://doi.org/10.62411/faith.3048-3719-91
