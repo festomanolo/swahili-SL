@@ -1,0 +1,240 @@
+[2026-12-01 23:39:04] Starting SwSL pipeline execution from cell 0 to 40
+[2026-12-01 23:39:04] Notebook: /Volumes/MacX/Sw/SwSL_Pipeline_3seeds.ipynb
+[2026-12-01 23:39:04] Python: /Volumes/MacX/Sw/.venv/bin/python
+[2026-12-01 23:39:04] Total cells in notebook: 64
+[2026-12-01 23:39:06] --- [Cell  0/64] # SwSL Recognition — Reviewer-Response Retraining Pipeline (v2)
+[2026-12-01 23:39:06] --- [Cell  1/64] ## 1. Environment and reproducibility
+[2026-12-01 23:39:06] === [Cell  2/64 CODE] Running: # ---------------------------------------------------------------...
+[2026-12-01 23:39:19]   [stdout] 2026-12-01 23:39:19.523097: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+[2026-12-01 23:39:19]   [stdout] To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+[2026-12-01 23:39:39]   [stdout] {
+[2026-12-01 23:39:39]   [stdout]   "python": "3.12.8",
+[2026-12-01 23:39:39]   [stdout]   "platform": "macOS-26.7.1-x86_64-i386-64bit",
+[2026-12-01 23:39:39]   [stdout]   "processor": "i386",
+[2026-12-01 23:39:39]   [stdout]   "cpu_count": 8,
+[2026-12-01 23:39:39]   [stdout]   "tensorflow": "2.16.2",
+[2026-12-01 23:39:39]   [stdout]   "keras": "3.15.1",
+[2026-12-01 23:39:39]   [stdout]   "numpy": "1.26.4",
+[2026-12-01 23:39:39]   [stdout]   "pandas": "3.0.6",
+[2026-12-01 23:39:39]   [stdout]   "opencv": "4.11.0",
+[2026-12-01 23:39:39]   [stdout]   "mediapipe": "0.10.21",
+[2026-12-01 23:39:39]   [stdout]   "gpu": null,
+[2026-12-01 23:39:39]   [stdout]   "gpu_name": null,
+[2026-12-01 23:39:39]   [stdout]   "run_started_utc": "2026-12-01T20:39:39Z"
+[2026-12-01 23:39:39]   [stdout] }
+[2026-12-01 23:39:39]   [stdout] Keras 3 API : True
+[2026-12-01 23:39:39]   [stdout] Accelerator : CPU only
+[2026-12-01 23:39:39]   [stdout] Seeds fixed at 42
+[2026-12-01 23:39:39] COMPLETED Cell 2 in 33.6s
+[2026-12-01 23:39:39] === [Cell  3/64 CODE] Running: try:...
+[2026-12-01 23:39:39]   [stdout] Running locally / outside Google Colab (ModuleNotFoundError); skipping Drive mount.
+[2026-12-01 23:39:39] COMPLETED Cell 3 in 0.0s
+[2026-12-01 23:39:39] --- [Cell  4/64] ## 2. Configuration
+[2026-12-01 23:39:39] === [Cell  5/64 CODE] Running: PRESET = 'quick'...
+[2026-12-01 23:39:39]   [stdout] PRESET            : quick
+[2026-12-01 23:39:39]   [stdout]   seeds           : [1, 2, 3]   (ablations: [1], LOSO: [1])
+[2026-12-01 23:39:39]   [stdout]   max epochs      : 40
+[2026-12-01 23:39:39]   [stdout]   cross-validation: False (3-fold x 1)
+[2026-12-01 23:39:39]   [stdout]   bootstrap draws : 2,000
+[2026-12-01 23:39:39]   [stdout] Classes           : ['nenda', 'njema', 'mama', 'hedhi', 'kula', 'baba', 'habari']
+[2026-12-01 23:39:39]   [stdout] Balanced subsample: 60
+[2026-12-01 23:39:39]   [stdout] Feature vector    : 258-d (pose 132 + LH 63 + RH 63)
+[2026-12-01 23:39:39]   [stdout] Cached vector     : 1662-d (face stream included: True)
+[2026-12-01 23:39:39]   [stdout] Recurrent path    : cuDNN fast path (input dropout)
+[2026-12-01 23:39:39] COMPLETED Cell 5 in 0.1s
+[2026-12-01 23:39:39] --- [Cell  6/64] ## 3. Locating and unpacking the dataset
+[2026-12-01 23:39:39] === [Cell  7/64 CODE] Running: try:...
+[2026-12-01 23:39:40]   [stdout] Not running in Colab (ModuleNotFoundError); expecting local paths.
+[2026-12-01 23:39:40]   [stdout] Using the folder you configured: /Volumes/MacX/Sw/raw_videos
+[2026-12-01 23:39:40]   [stdout] Dataset root : /Volumes/MacX/Sw/raw_videos
+[2026-12-01 23:39:40]   [stdout] Class folders: 8
+[2026-12-01 23:39:40]   [stdout]   baba           121 clips
+[2026-12-01 23:39:40]   [stdout]   habari         121 clips
+[2026-12-01 23:39:40]   [stdout]   hedhi          122 clips
+[2026-12-01 23:39:40]   [stdout]   kula           120 clips
+[2026-12-01 23:39:40]   [stdout]   mama           121 clips
+[2026-12-01 23:39:40]   [stdout]   nenda          122 clips
+[2026-12-01 23:39:40]   [stdout]   njema          120 clips
+[2026-12-01 23:39:40]   [stdout]   siku            90 clips
+[2026-12-01 23:39:40]   [stdout]   TOTAL          937 clips
+[2026-12-01 23:39:40] COMPLETED Cell 7 in 0.1s
+[2026-12-01 23:39:40] --- [Cell  8/64] ### 3.1 Output helpers — every table and figure is recorded the same way
+[2026-12-01 23:39:40] === [Cell  9/64 CODE] Running: ARTIFACTS = []          # [{kind, name, files, purpose, reviewer}...
+[2026-12-01 23:39:40]   [stdout] Output helpers ready. Tables -> outputs/tables, figures -> outputs/figures.
+[2026-12-01 23:39:40] COMPLETED Cell 9 in 0.0s
+[2026-12-01 23:39:40] --- [Cell 10/64] ## 4. Dataset inventory — manuscript Table 2 and Table 3
+[2026-12-01 23:39:40] === [Cell 11/64 CODE] Running: # --- Robust configurations fallbacks if Section 2 was skipped --...
+[2026-12-01 23:39:40]   [stdout] Using the 7 configured classes.  Excluded from this study: ['siku']
+[2026-12-01 23:39:40]   [stdout] --- table_archive_inventory_full   [A6]
+[2026-12-01 23:39:40]   [stdout] Every clip present in the archive, by class and signer, before class selection or balancing. The
+[2026-12-01 23:39:40]   [stdout] audit trail for the study corpus below.
+[2026-12-01 23:39:40]   [stdout] Probing clip properties ...
+[2026-12-01 23:39:41]   [stdout] [mov,mp4,m4a,3gp,3g2,mj2 @ 0x7fd15eec4600] moov atom not found
+[2026-12-01 23:39:41]   [stdout] OpenCV: Couldn't read video stream from file "/Volumes/MacX/Sw/raw_videos/habari/Britney_040.mp4"
+[2026-12-01 23:39:43]   [stdout] [mov,mp4,m4a,3gp,3g2,mj2 @ 0x7fd15eec4980] moov atom not found
+[2026-12-01 23:39:43]   [stdout] OpenCV: Couldn't read video stream from file "/Volumes/MacX/Sw/raw_videos/njema/Britney_050.mp4"
+[2026-12-01 23:39:43]   [stdout] --- table_unreadable_clips   [A6]
+[2026-12-01 23:39:43]   [stdout] Video files that report zero frames or zero resolution and therefore cannot contribute any
+[2026-12-01 23:39:43]   [stdout] landmarks. They are excluded here rather than silently producing all-zero sequences. Check whether
+[2026-12-01 23:39:43]   [stdout] these recordings still exist in usable form; if not, the corpus count in Section 3.2.3 must be
+[2026-12-01 23:39:43]   [stdout] reduced accordingly.
+[2026-12-01 23:39:43]   [stdout] ! 2 unreadable clip(s) excluded before sampling.
+[2026-12-01 23:39:43]   [stdout] --- table_recording_conditions_measured   [A6, B6]
+[2026-12-01 23:39:43]   [stdout] MEASURED recording conditions per signer, against what Section 3.2.2 asserts. Read this carefully
+[2026-12-01 23:39:43]   [stdout] before revising: the manuscript states that every clip was recorded at 30 fps, and states a raw
+[2026-12-01 23:39:43]   [stdout] sequence-length range of 15-300 frames. Whatever this table says is what the files contain. If more
+[2026-12-01 23:39:43]   [stdout] than one frame rate is present, the consequence must be stated, because a 60 fps clip covers half
+[2026-12-01 23:39:43]   [stdout] the real time of a 30 fps clip over the same number of frames, and the temporal augmentation in Eq.
+[2026-12-01 23:39:43]   [stdout] (2) is defined in frames rather than in seconds.
+[2026-12-01 23:39:43]   [stdout] ! The corpus contains more than one frame rate: [30.0, 60.0].
+[2026-12-01 23:39:43]   [stdout]   Section 3.2.2 claims 30 fps throughout. Correct it, and state that sequence
+[2026-12-01 23:39:43]   [stdout]   length is standardized in FRAMES, so clips at different rates cover different
+[2026-12-01 23:39:43]   [stdout]   real durations. table_recording_conditions_measured has the breakdown.
+[2026-12-01 23:39:43]   [stdout] Balanced subsample: 60 clips per class per signer (seed 7) -> 837 clips.
+[2026-12-01 23:39:43]   [stdout]   ! These class/signer cells had fewer clips than requested and were taken in full:
+[2026-12-01 23:39:43]   [stdout]       habari/Britney: 59 of 60
+[2026-12-01 23:39:43]   [stdout]       kula/Grace: 59 of 60
+[2026-12-01 23:39:43]   [stdout]       njema/Britney: 59 of 60
+[2026-12-01 23:39:43]   [stdout]   The corpus is therefore NOT perfectly balanced; §12 quantifies the residual imbalance and sets the class-weighting policy from it (Reviewer B comment 11).
+[2026-12-01 23:39:43]   [stdout] Study corpus: 837 clips, 7 classes, 2 signers ['Britney', 'Grace']
+[2026-12-01 23:39:43]   [stdout] --- table02_corpus_composition   [A6]
+[2026-12-01 23:39:43]   [stdout] Manuscript Table 2. Gesture inventory and per-signer composition of the study corpus. Augmented
+[2026-12-01 23:39:43]   [stdout] totals are NOT shown here on purpose: augmentation is applied to the training partition only, so a
+[2026-12-01 23:39:43]   [stdout] per-class augmented total for the whole corpus (as in the published Table 2) is not a quantity the
+[2026-12-01 23:39:43]   [stdout] pipeline produces. The augmented counts appear per partition in table_split_and_augmentation.
+[2026-12-01 23:39:43]   [stdout] --- table03_dataset_properties   [A6, B6]
+[2026-12-01 23:39:43]   [stdout] Manuscript Table 3. Corpus properties and preprocessing, measured from the files rather than
+[2026-12-01 23:39:43]   [stdout] transcribed from the recording protocol.
+[2026-12-01 23:39:43]   [stdout] --- table_manuscript_vs_measured   [A6, B6]
+[2026-12-01 23:39:43]   [stdout] Every quantitative claim in Sections 3.2-3.4 of the manuscript beside what the files actually
+[2026-12-01 23:39:43]   [stdout] contain. Work through this table first: each row is either a confirmation you can cite or a
+[2026-12-01 23:39:43]   [stdout] correction you have to make.
+[2026-12-01 23:39:50] COMPLETED Cell 11 in 10.8s
+[2026-12-01 23:39:50] --- [Cell 12/64] ## 5. Landmark extraction
+[2026-12-01 23:39:50] === [Cell 13/64 CODE] Running: import os, sys, json, math, time, struct, shutil, subprocess, tem...
+[2026-12-01 23:39:51]   [stdout] Using native MediaPipe 0.10.21 with solutions.holistic
+[2026-12-01 23:39:51]   [stdout] WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+[2026-12-01 23:39:51]   [stdout] I0000 00:00:1796157591.411313  569574 gl_context.cc:369] GL version: 2.1 (2.1 INTEL-24.5.9), renderer: Intel(R) UHD Graphics 630
+[2026-12-01 23:39:51]   [stdout] INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+[2026-12-01 23:39:51]   [stdout] W0000 00:00:1796157591.740850  578718 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[2026-12-01 23:39:51]   [stdout] W0000 00:00:1796157591.815475  578720 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[2026-12-01 23:39:51]   [stdout] W0000 00:00:1796157591.829103  578717 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[2026-12-01 23:39:51]   [stdout] W0000 00:00:1796157591.830692  578722 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[2026-12-01 23:39:51]   [stdout] W0000 00:00:1796157591.830784  578723 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[2026-12-01 23:39:51]   [stdout] W0000 00:00:1796157591.856825  578717 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[2026-12-01 23:39:51]   [stdout] W0000 00:00:1796157591.901667  578719 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[2026-12-01 23:39:51]   [stdout] W0000 00:00:1796157591.907631  578722 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[2026-12-01 23:39:52]   [stdout] MediaPipe 0.10.21 ready (native, Python 3.12.8).
+[2026-12-01 23:39:52]   [stdout] Loaded 837 cached landmark sequences from
+[2026-12-01 23:39:52]   [stdout]   /Volumes/MacX/Sw/SwSL_JCTA_Revision/landmarks_v1.npz
+[2026-12-01 23:39:52]   [stdout] Skipping extraction.
+[2026-12-01 23:39:52]   [stdout] --- table_landmark_detection_quality   [B6]
+[2026-12-01 23:39:52]   [stdout] MediaPipe Holistic detection reliability per landmark stream over the study corpus. The pose row is
+[2026-12-01 23:39:52]   [stdout] what the 90% acquisition threshold was applied to; the hand rows show how how often each manual
+[2026-12-01 23:39:52]   [stdout] channel was actually recovered.
+[2026-12-01 23:39:52]   [stdout] Clips below the 0% pose-detection threshold: 0 of 837
+[2026-12-01 23:39:52]   [stdout] Clips retained for modelling: 837 / 837
+[2026-12-01 23:39:56] COMPLETED Cell 13 in 5.3s
+[2026-12-01 23:39:56] --- [Cell 14/64] ## 6. Qualitative corpus figures — manuscript Figure 2
+[2026-12-01 23:39:56] === [Cell 15/64 CODE] Running: MONTAGE_CLASS  = CLASS_LIST[0]...
+[2026-12-01 23:40:11]   [stdout] I0000 00:00:1796157611.538202  569574 gl_context.cc:369] GL version: 2.1 (2.1 INTEL-24.5.9), renderer: Intel(R) UHD Graphics 630
+[2026-12-01 23:40:11]   [stdout] W0000 00:00:1796157611.750474  579184 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[2026-12-01 23:40:11]   [stdout] W0000 00:00:1796157611.810899  579189 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[2026-12-01 23:40:11]   [stdout] W0000 00:00:1796157611.817081  579189 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[2026-12-01 23:40:11]   [stdout] W0000 00:00:1796157611.817428  579184 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[2026-12-01 23:40:11]   [stdout] W0000 00:00:1796157611.818890  579183 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[2026-12-01 23:40:11]   [stdout] W0000 00:00:1796157611.833886  579188 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[2026-12-01 23:40:11]   [stdout] W0000 00:00:1796157611.854256  579182 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[2026-12-01 23:40:11]   [stdout] W0000 00:00:1796157611.856778  579189 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+[2026-12-01 23:40:11]   [stdout] W0000 00:00:1796157611.859047  579183 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[2026-12-01 23:40:19] COMPLETED Cell 15 in 23.5s
+[2026-12-01 23:40:19] --- [Cell 16/64] ## 7. Sequence standardization and normalization — **Reviewer B comment 6**
+[2026-12-01 23:40:19] === [Cell 17/64 CODE] Running: def standardize_length(seq, T=SEQ_LEN, mode=LENGTH_MODE):...
+[2026-12-01 23:40:20]   [stdout] Standardized tensor : (837, 60, 1662)  (334 MB, clips x frames x cached features)
+[2026-12-01 23:40:20]   [stdout] Primary view        : (.., 60, 258)   pose + both hands
+[2026-12-01 23:40:20]   [stdout] Padded clips        : 834 of 837 (raw length < 60)
+[2026-12-01 23:40:20]   [stdout] Truncated clips     : 3 of 837
+[2026-12-01 23:40:20]   [stdout] Mean live frames    : 25.7 / 60
+[2026-12-01 23:40:20]   [stdout] Normalization       : train_stats
+[2026-12-01 23:40:20]   [stdout]   min/max per coordinate dimension over all non-padded frames of the training split only; constants
+[2026-12-01 23:40:20]   [stdout] are fixed and released with the model
+[2026-12-01 23:40:20]   [stdout] --- table_sequence_standardization   [B6]
+[2026-12-01 23:40:20]   [stdout] What the 60-frame window actually does to this corpus. If most of the window is padding, two things
+[2026-12-01 23:40:20]   [stdout] follow for the manuscript: the input Masking layer and the attention mask are doing real work rather
+[2026-12-01 23:40:20]   [stdout] than being a formality, and the choice of T = 60 deserves a sentence of justification. The ablation
+[2026-12-01 23:40:20]   [stdout] section measures uniform temporal resampling as the alternative.
+[2026-12-01 23:40:20] COMPLETED Cell 17 in 1.0s
+[2026-12-01 23:40:20] --- [Cell 18/64] ## 8. Splitting — **Reviewer A comment 6**
+[2026-12-01 23:40:20] === [Cell 19/64 CODE] Running: from sklearn.model_selection import train_test_split, StratifiedK...
+[2026-12-01 23:40:21]   [stdout] Split on ORIGINAL clips, before augmentation (random_state=42):
+[2026-12-01 23:40:21]   [stdout]   train 585   validation 126   test 126   total 837
+[2026-12-01 23:40:21]   [stdout] --- table_split_per_class   [A6, B13]
+[2026-12-01 23:40:21]   [stdout] Original (un-augmented) clips per class in each partition. The test column is the support column of
+[2026-12-01 23:40:21]   [stdout] the per-class metrics table and of the confusion matrix, so the three are guaranteed to agree.
+[2026-12-01 23:40:21]   [stdout] --- table_signer_distribution   [B15]
+[2026-12-01 23:40:21]   [stdout] Signer composition of each partition. Both signers appear in all three partitions, so the protocol
+[2026-12-01 23:40:21]   [stdout] measures generalization to unseen repetitions by known signers, not to unseen signers. This is the
+[2026-12-01 23:40:21]   [stdout] table that makes the signer-dependent scoping in Section 4.1 verifiable; the leave-one-signer-out
+[2026-12-01 23:40:21]   [stdout] experiment in the signer-independent table is the complement to it.
+[2026-12-01 23:40:21] COMPLETED Cell 19 in 0.7s
+[2026-12-01 23:40:21] --- [Cell 20/64] ## 9. Augmentation — training partition only — **Reviewer A comment 6**
+[2026-12-01 23:40:21] === [Cell 21/64 CODE] Running: def temporal_stretch(seq, alpha, T=SEQ_LEN):...
+[2026-12-01 23:40:22]   [stdout] Augmented the training partition in 1.1s: (4095, 60, 258) (254 MB)
+[2026-12-01 23:40:22]   [stdout] --- table_split_and_augmentation   [A6]
+[2026-12-01 23:40:22]   [stdout] THE TABLE THAT ANSWERS REVIEWER A COMMENT 6. The split is applied to the original clips first;
+[2026-12-01 23:40:22]   [stdout] augmentation expands the training partition 7-fold and touches neither validation nor test. The test
+[2026-12-01 23:40:22]   [stdout] partition therefore consists of 126 original clips, 18 per class over 7 classes, which is what the
+[2026-12-01 23:40:22]   [stdout] confusion matrix reports. Multiplying the whole corpus by 7 (the published 5,880 figure) describes
+[2026-12-01 23:40:22]   [stdout] augmenting every partition, which is not the procedure that produced these results.
+[2026-12-01 23:40:22]   [stdout] --- table_augmentation_variants   [A6]
+[2026-12-01 23:40:22]   [stdout] Manuscript Figure 3(a) as a table: what each augmentation variant does and how many training
+[2026-12-01 23:40:22]   [stdout] sequences it contributes. Every variant is applied to every training clip, so the contributions are
+[2026-12-01 23:40:22]   [stdout] uniform by construction.
+[2026-12-01 23:40:27] COMPLETED Cell 21 in 5.4s
+[2026-12-01 23:40:27] --- [Cell 22/64] ## 10. Feature views, normalization fit, and the configuration record
+[2026-12-01 23:40:27] === [Cell 23/64 CODE] Running: SLICES = {...
+[2026-12-01 23:40:29]   [stdout] view 'full_258': train (4095, 60, 258)  val (126, 60, 258)  test (126, 60, 258)  (254 MB)
+[2026-12-01 23:40:29]   [stdout] Wrote outputs/config.json
+[2026-12-01 23:40:29] COMPLETED Cell 23 in 2.0s
+[2026-12-01 23:40:29] --- [Cell 24/64] ## 11. Model zoo — **Reviewer A comments 4, 5 and 7**
+[2026-12-01 23:40:29] === [Cell 25/64 CODE] Running: try:...
+[2026-12-01 23:40:29]   [stdout] Skeleton graph: 75 nodes, 79 undirected edges (MediaPipe pose + hand topology)
+[2026-12-01 23:40:29]   [stdout] Landmark architectures: 9  + the proposed model
+[2026-12-01 23:40:29]   [stdout] Raw-pixel architectures: 2 (disabled)
+[2026-12-01 23:40:29]   [stdout] Attention layer: 16,640 parameters (published Table 5 states 16,577)
+[2026-12-01 23:40:29] COMPLETED Cell 25 in 0.5s
+[2026-12-01 23:40:29] --- [Cell 26/64] ### 11.1 Raw-frame tensors for the pixel baselines
+[2026-12-01 23:40:29] === [Cell 27/64 CODE] Running: RAW_FRAMES = None...
+[2026-12-01 23:40:29]   [stdout] Raw-frame baselines disabled.
+[2026-12-01 23:40:29] COMPLETED Cell 27 in 0.0s
+[2026-12-01 23:40:29] --- [Cell 28/64] ## 12. Training harness — one protocol for everything, and resume-safe
+[2026-12-01 23:40:29] === [Cell 29/64 CODE] Running: from sklearn.utils.class_weight import compute_class_weight...
+[2026-12-01 23:40:29]   [stdout] --- table_class_balance_by_stage   [B11]
+[2026-12-01 23:40:29]   [stdout] REVIEWER B COMMENT 11. Class balance measured at every stage of the pipeline. The manuscript
+[2026-12-01 23:40:29]   [stdout] describes the corpus as balanced by design but then states that class weighting was necessary; this
+[2026-12-01 23:40:29]   [stdout] table shows where, if anywhere, imbalance actually enters. The weighting policy below is set from
+[2026-12-01 23:40:29]   [stdout] the training-partition row, not from the text.
+[2026-12-01 23:40:29]   [stdout] Imbalance ratio in the augmented training partition is 1.0120. Class weighting is DISABLED because
+[2026-12-01 23:40:29]   [stdout] it would be a no-op. The manuscript should state that the balanced factorial design survives the
+[2026-12-01 23:40:29]   [stdout] stratified split, so inverse-frequency weighting was not required.
+[2026-12-01 23:40:29]   [stdout] Harness ready. Completed runs are cached in /Volumes/MacX/Sw/runs
+[2026-12-01 23:40:29] COMPLETED Cell 29 in 0.1s
+[2026-12-01 23:40:29] --- [Cell 30/64] ## 13. Timing probe
+[2026-12-01 23:40:29] === [Cell 31/64 CODE] Running: PROBE_EPOCHS = 1 if PRESET == 'quick' else 3...
+[2026-12-01 23:40:29]   [stdout] Using existing runtime probe table.
+[2026-12-01 23:40:29]   [stdout] --- table_runtime_estimate
+[2026-12-01 23:40:29]   [stdout] Wall-clock estimate from a 1-epoch probe at 35.0 s/epoch on this runtime. Raw-pixel runs cost
+[2026-12-01 23:40:29]   [stdout] several times more per epoch than this estimate assumes.
+[2026-12-01 23:40:30]   [stdout] Measured: 35.0 s/epoch for the proposed model on 4,095 augmented sequences.
+[2026-12-01 23:40:30]   [stdout] Estimated total: 21.4 h (cached runs are skipped, so re-runs are far cheaper).
+[2026-12-01 23:40:30]   [stdout] ! More than 25 s/epoch. Check that the GPU runtime is active (Runtime > Change runtime type), and that FAST_RECURRENT = True.
+[2026-12-01 23:40:30]   [stdout] Every completed run is cached to Drive, so you do not need this to finish in one
+[2026-12-01 23:40:30]   [stdout] session: re-run the notebook and it resumes. To shorten it, the two biggest savings
+[2026-12-01 23:40:30]   [stdout] are RUN_RAW_FRAME_BASELINES = False and RUN_CROSS_VALIDATION = False.
+[2026-12-01 23:40:30] COMPLETED Cell 31 in 0.5s
+[2026-12-01 23:40:30] --- [Cell 32/64] ## 14. Train the proposed model and every baseline — **Reviewer A comment 7**
+[2026-12-01 23:40:30] === [Cell 33/64 CODE] Running: RESULTS = {}...
+[2026-12-01 23:40:30]   [stdout] ==============================================================================
+[2026-12-01 23:40:30]   [stdout] PROPOSED: BiLSTM + temporal attention (proposed)
+[2026-12-01 23:40:30]   [stdout] ==============================================================================
+[2026-12-01 23:40:30]   [stdout]     seed 1: acc=97.62%  macroF1=97.62%   [cached]
