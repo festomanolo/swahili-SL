@@ -1,0 +1,9 @@
+# Versions used for the seed-1 run (CPU). Seeds 2 and 3 were run on a Kaggle GPU; see results/runs/*kaggle_run_info.json
+tensorflow==2.16.2
+keras==3.15.1
+numpy==1.26.4
+pandas
+scikit-learn
+# only needed to re-extract landmarks from video with the full pipeline notebook:
+# mediapipe==0.10.21
+# opencv-python==4.11.0
